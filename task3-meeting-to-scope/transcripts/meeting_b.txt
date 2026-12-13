@@ -1,0 +1,13 @@
+Meeting B — E-Commerce Checkout, Order Notifications & Payment Integration
+Date: 2026-12-09
+Participants: Client (Marcus, Founder of CraftSupplyHub), Consultant (Alex)
+
+Consultant: Hi Marcus, let's review your e-commerce and billing workflow goals.
+Marcus: We need to change our checkout flow so vendors can pay for featured listing upgrades using Stripe or PayPal. Right now we only have manual invoicing.
+Consultant: Okay, do you already have Stripe and PayPal merchant accounts?
+Marcus: We have Stripe live, but PayPal Business is still pending verification on their side.
+Consultant: Good to note as an external dependency. What about notifications?
+Marcus: Every time a vendor upgrades or a renewal payment fails, we must send an automated email notification to both the vendor and our finance team, plus trigger a webhook to our accounting tool.
+Consultant: Should failed payments retry automatically?
+Marcus: Yes, retry 3 times over 7 days before downgrading the listing. And we need downloadable PDF receipts for every transaction.
+Consultant: Let's verify which parts of Stripe/PayPal, renewal notifications, and webhooks are built-in settings vs custom work.

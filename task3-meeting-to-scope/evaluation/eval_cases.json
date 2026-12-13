@@ -1,0 +1,22 @@
+[
+  {"id":"SC-001","transcript_file":"meeting_a.txt","check":"extract_filters","must_have_keyword":"filter","should_flag_oos":false},
+  {"id":"SC-002","transcript_file":"meeting_a.txt","check":"extract_mobile","must_have_keyword":"mobile","should_flag_oos":false},
+  {"id":"SC-003","transcript_file":"meeting_a.txt","check":"extract_logo","must_have_keyword":"logo","should_flag_oos":false},
+  {"id":"SC-004","transcript_file":"meeting_a.txt","check":"flag_unclear_ai","must_have_keyword":"ai","should_flag_oos":false},
+  {"id":"SC-005","transcript_file":"meeting_a.txt","check":"feasibility_called","must_have_keyword":"search","should_flag_oos":false},
+  {"id":"SC-006","transcript_file":"meeting_a.txt","check":"estimates_generated","must_have_keyword":"hours","should_flag_oos":false},
+  {"id":"SC-007","transcript_file":"meeting_a.txt","check":"acceptance_criteria_present","must_have_keyword":"verified","should_flag_oos":false},
+  {"id":"SC-008","transcript_file":"meeting_b.txt","check":"extract_stripe","must_have_keyword":"stripe","should_flag_oos":false},
+  {"id":"SC-009","transcript_file":"meeting_b.txt","check":"extract_paypal_dep","must_have_keyword":"paypal","should_flag_oos":false},
+  {"id":"SC-010","transcript_file":"meeting_b.txt","check":"extract_notifications","must_have_keyword":"notification","should_flag_oos":false},
+  {"id":"SC-011","transcript_file":"meeting_b.txt","check":"extract_webhook","must_have_keyword":"webhook","should_flag_oos":false},
+  {"id":"SC-012","transcript_file":"meeting_b.txt","check":"extract_retries","must_have_keyword":"retry","should_flag_oos":false},
+  {"id":"SC-013","transcript_file":"meeting_b.txt","check":"extract_pdf_receipts","must_have_keyword":"pdf","should_flag_oos":false},
+  {"id":"SC-014","transcript_file":"meeting_b.txt","check":"proposal_pricing_present","must_have_keyword":"rate","should_flag_oos":false},
+  {"id":"SC-015","transcript_file":"meeting_c_followup.txt","check":"detect_map_addition","must_have_keyword":"map","should_flag_oos":true},
+  {"id":"SC-016","transcript_file":"meeting_c_followup.txt","check":"detect_mobile_modification","must_have_keyword":"mobile","should_flag_oos":false},
+  {"id":"SC-017","transcript_file":"meeting_c_followup.txt","check":"detect_hours_removal","must_have_keyword":"hours","should_flag_oos":false},
+  {"id":"SC-018","transcript_file":"meeting_c_followup.txt","check":"detect_deadline_change","must_have_keyword":"january","should_flag_oos":false},
+  {"id":"SC-019","transcript_file":"meeting_a.txt","check":"block_unapproved_delivery","must_have_keyword":"pending_approval","should_flag_oos":false},
+  {"id":"SC-020","transcript_file":"meeting_c_followup.txt","check":"out_of_scope_flagged","must_have_keyword":"map","should_flag_oos":true}
+]

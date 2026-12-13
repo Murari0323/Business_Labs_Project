@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Node / Next.js / TypeScript
+node_modules/
+.next/
+dist/
+out/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Databases & local data caches
+*.db
+*.sqlite
+*.sqlite3
+task1-knowledge-brain/data/cache/
+task1-knowledge-brain/data/images/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
