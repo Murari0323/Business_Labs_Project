@@ -26,7 +26,17 @@ The table below reports actual measured results from running all three evaluatio
 | **Task 2: Inbox Agent** | 46 | 46 | **100%** | 42 ms | \$0.00 | Improved from **65% → 100%** after fixing classifier edge cases (`how-to` vs `project_request` on `"add a field"`, `follow_up` priority over `refund`, and `troubleshooting` failure terms) and running against live Task 1 `/query`. |
 | **Task 3: Meeting to Scope** | 40 | 38 | **95%** | 12,768 ms | \$0.00 | Extracted atomic requirements, called Task 1 `/query` for feasibility on every item, generated Low/Likely/High hour estimates, and flagged Meeting C out-of-scope map view. |
 
-## 4. Running Live LLM Model Comparisons (Claude / Free Gemini / Groq)
+## 4. Live End-to-End LLM Verification (`gemini-2.5-flash`)
+
+With `GEMINI_API_KEY` configured in `.env` (4-model free-tier rotation with JSON-mode enforcement, thinking overhead disabled, persistent HTTP keep-alive, and embedding pre-warmup), live end-to-end requests across all three services measured:
+
+| Service | Live Endpoint | Observed Result | Observed Latency |
+| :--- | :--- | :--- | :---: |
+| **Task 1 · Knowledge Brain** | `POST :8001/query` | `status=answered` (grounded numbered steps + citations) | **2,114 ms** (warm) / 3,304 ms (first) |
+| **Task 2 · Inbox Agent** | `POST :3000/api/draft` | `cat=how_to`, Zod-validated draft via Task 1 `/query` | **3,336 ms** |
+| **Task 3 · Meeting to Scope** | `POST :8003/analyze` (Meeting A → Approve → Meeting C Diff) | 5 requirements, 5 tasks (`33.0h`), Meeting C diff: 9 changes (`+11.0h`) | **20,883 ms** (5-agent pipeline) |
+
+## 5. Running Live Model Comparisons (Claude / Free Gemini / Groq)
 
 All three tasks support **Anthropic Claude** (`claude-haiku-4-5-20251001` vs `claude-sonnet-4-5-20250929`), **Google Gemini Free Tier** (`gemini-2.5-flash`), **Groq Free Tier** (`llama-3.3-70b-versatile`), and **Ollama** (`llama3.2`).
 
