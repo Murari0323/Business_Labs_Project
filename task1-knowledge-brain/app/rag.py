@@ -281,8 +281,8 @@ async def answer_question(db: KnowledgeDB, req: QueryRequest) -> QueryResponse:
         )
 
     evidence_blocks = []
-    for idx, c in enumerate(chunks, start=1):
-        evidence_blocks.append(f"[EVIDENCE {idx}] Title: {c.title} | URL: {c.url} | Section: {c.heading}\n{c.content}")
+    for idx, c in enumerate(chunks[:4], start=1):
+        evidence_blocks.append(f"[EVIDENCE {idx}] Title: {c.title} | URL: {c.url} | Section: {c.heading}\n{c.content[:950]}")
     for idx, eh in enumerate(expert_hits, start=1):
         evidence_blocks.append(
             f"[EXPERT RECORD {idx}] Q: {eh['question']}\nApproved Answer: {eh['expert_answer']}\nURLs: {eh['supporting_urls']}"

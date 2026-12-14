@@ -7,6 +7,19 @@ from anthropic import AsyncAnthropic
 from app.config import settings
 
 
+_HTTP_CLIENT: Optional[httpx.AsyncClient] = None
+
+
+def _get_http_client() -> httpx.AsyncClient:
+    global _HTTP_CLIENT
+    if _HTTP_CLIENT is None or _HTTP_CLIENT.is_closed:
+        _HTTP_CLIENT = httpx.AsyncClient(
+            timeout=settings.request_timeout_seconds,
+            limits=httpx.Limits(max_keepalive_connections=10, max_connections=20),
+        )
+    return _HTTP_CLIENT
+
+
 def resolve_provider(model_override: Optional[str] = None) -> tuple[str, str]:
     """Resolve active LLM provider and model name (supports free Gemini, Groq, Ollama, or Anthropic)."""
     pref = (settings.llm_provider or "auto").lower()
@@ -41,30 +54,30 @@ async def generate_text(
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
             "generationConfig": {
                 "temperature": 0.0,
-                "maxOutputTokens": max(max_tokens, 2048),
+                "maxOutputTokens": min(max(max_tokens, 600), 1024),
                 "responseMimeType": "application/json",
                 "thinkingConfig": {"thinkingBudget": 0},
             },
         }
-        models_to_try = [model, "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"]
+        models_to_try = list(dict.fromkeys([model, "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash-lite"]))
         last_exc: Optional[Exception] = None
-        async with httpx.AsyncClient(timeout=timeout) as client:
-            for attempt, target_model in enumerate(models_to_try):
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{target_model}:generateContent?key={settings.gemini_api_key}"
-                try:
-                    resp = await client.post(url, json=payload)
-                    if resp.status_code in {429, 500, 502, 503, 504} and attempt < len(models_to_try) - 1:
-                        await asyncio.sleep(1.5 * (attempt + 1))
-                        continue
-                    resp.raise_for_status()
-                    data = resp.json()
-                    text = data["candidates"][0]["content"]["parts"][0]["text"]
-                    usage = data.get("usageMetadata", {})
-                    return text, target_model, int(usage.get("promptTokenCount", 0)), int(usage.get("candidatesTokenCount", 0))
-                except Exception as exc:
-                    last_exc = exc
-                    if attempt < len(models_to_try) - 1:
-                        await asyncio.sleep(1.5 * (attempt + 1))
+        client = _get_http_client()
+        for attempt, target_model in enumerate(models_to_try):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{target_model}:generateContent?key={settings.gemini_api_key}"
+            try:
+                resp = await client.post(url, json=payload)
+                if resp.status_code in {429, 500, 502, 503, 504} and attempt < len(models_to_try) - 1:
+                    await asyncio.sleep(0.8 * (attempt + 1))
+                    continue
+                resp.raise_for_status()
+                data = resp.json()
+                text = data["candidates"][0]["content"]["parts"][0]["text"]
+                usage = data.get("usageMetadata", {})
+                return text, target_model, int(usage.get("promptTokenCount", 0)), int(usage.get("candidatesTokenCount", 0))
+            except Exception as exc:
+                last_exc = exc
+                if attempt < len(models_to_try) - 1:
+                    await asyncio.sleep(0.8 * (attempt + 1))
         raise last_exc or RuntimeError("Gemini request failed after retries")
 
     if provider == "groq":

@@ -39,6 +39,11 @@ async def _daily_sync_job() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Pre-warm local embedding model so the first user query has zero cold-start lag
+    try:
+        encode_texts(["warmup"])
+    except Exception:
+        pass
     scheduler.add_job(_daily_sync_job, "interval", hours=24, id="daily_sitemap_sync", replace_existing=True)
     scheduler.start()
     try:
