@@ -1,0 +1,58 @@
+[
+  {
+    "title": "How To Upload and Change Your Website Logo",
+    "url": "https://support.brilliantdirectories.com/support/solutions/articles/12000046285-settings-design-settings-general-tab",
+    "category": "Section: Settings",
+    "folder": "Design Settings",
+    "content": "## Upload Website Logo\n\nTo upload or change your website logo, go to **Settings > Design Settings > General** tab in the Admin Dashboard.\n\n1. Click **Upload Image** under **Website Logo**.\n2. Select a PNG or SVG file (recommended width: 250–350px, height: 60–90px for clean header alignment).\n3. Click **Save Changes** at the top right.\n\n## Mobile & Favicon Settings\n\nIn the same General tab, you can also upload a separate **Mobile Logo** and **Website Favicon** (32x32 PNG or ICO)."
+  },
+  {
+    "title": "How To Import Members Via CSV File",
+    "url": "https://support.brilliantdirectories.com/support/solutions/articles/5000558475-how-to-import-members-via-csv-file",
+    "category": "Section: My Members",
+    "folder": "Import Members",
+    "content": "## Import Members via CSV\n\n1. Go to **My Members > Search Members** in the Admin Dashboard.\n2. Open the **List Actions** dropdown at the top right and select **Import Members via CSV File**.\n3. Upload your UTF-8 CSV file containing member details (email, first_name, last_name, company, city, state, country).\n4. Select the target **Membership Plan** and set the listing status to **ACTIVE Members** or **NOT ACTIVE Members**.\n5. Map each CSV column to its matching database field, or choose **Don't import column** to skip a column.\n6. Optionally assign a **Member Tag** and enable geocoding under Advanced Options.\n7. Click **Continue with Import** and confirm **Yes, Continue**."
+  },
+  {
+    "title": "How to Override and Edit Default CSS Stylesheets",
+    "url": "https://support.brilliantdirectories.com/support/solutions/articles/5000559709-how-to-override-and-edit-default-css-stylesheets",
+    "category": "Section: Settings",
+    "folder": "Design Settings",
+    "content": "## Adding Custom CSS\n\n1. Navigate to **Settings > Design Settings > Custom CSS / HEAD** tab.\n2. Paste your custom CSS rules inside the **Additional CSS** editor box.\n3. Click **Save Changes**. If there is a CSS syntax error (such as an unclosed brace or comment), saving is blocked and the exact line number is highlighted so you can fix it before saving again."
+  },
+  {
+    "title": "Connecting Payment Gateways (Stripe, PayPal, Authorize.net)",
+    "url": "https://support.brilliantdirectories.com/support/solutions/articles/12000046301-payment-gateways",
+    "category": "Section: Finance",
+    "folder": "Payment Settings",
+    "content": "## Supported Payment Gateways\n\nBrilliant Directories supports **Stripe**, **PayPal Payments Pro / Express**, **Authorize.net**, **Braintree**, and **2Checkout** for collecting recurring member subscriptions and lead purchases.\n\n## Connecting Stripe\n\n1. Go to **Finance > Payment Settings** in the Admin Dashboard.\n2. Select **Stripe** from the Gateway dropdown.\n3. Enter your **Publishable Key** and **Secret Key** from the Stripe Dashboard.\n4. Click **Save Credentials** and run a test signup to verify webhooks and recurring billing."
+  },
+  {
+    "title": "How To Issue a Refund and Manage Billing",
+    "url": "https://support.brilliantdirectories.com/support/solutions/articles/12000046312-refunds-and-transactions",
+    "category": "Section: Finance",
+    "folder": "Transaction History",
+    "content": "## Issuing a Member Refund\n\n1. Open **Finance > Transaction History** in the Admin Dashboard.\n2. Locate the paid transaction and click **Actions > Refund Payment**.\n3. Enter a full or partial refund amount and confirm.\n\nNote: Refund eligibility and policy exceptions (such as prorated or enterprise SLA refunds) require human billing approval before issuing."
+  },
+  {
+    "title": "How To Connect a Custom Domain and Enable SSL (HTTPS)",
+    "url": "https://support.brilliantdirectories.com/support/solutions/articles/12000046290-connect-custom-domain-and-ssl",
+    "category": "Section: Settings",
+    "folder": "Domain Manager",
+    "content": "## Connecting Your Custom Domain\n\n1. Log into your DNS registrar (GoDaddy, Cloudflare, Namecheap) and point your root **A Record** to your Brilliant Directories server IP, and add a **CNAME** for `www`.\n2. In the Admin Dashboard, go to **Settings > Domain Manager** and enter your live domain name.\n3. Wait 1–24 hours for DNS propagation, then enable **Free Auto-SSL (HTTPS)** under Domain Manager so all visitors redirect to `https://`."
+  },
+  {
+    "title": "Can I Send A Mass Email Campaign and Configure Email Forwarders?",
+    "url": "https://support.brilliantdirectories.com/support/solutions/articles/5000558357-can-i-send-a-mass-email-campaign-using-brilliant-directories-",
+    "category": "Section: Emails",
+    "folder": "Email FAQ",
+    "content": "## Mass Email Campaigns & Newsletter Limits\n\nYou can send newsletters directly from **Emails > Send Newsletter** to selected member segments or Smart Lists. For large campaigns, connect an external SMTP / email marketing integration (such as Mailchimp or Zapier) and configure **SPF and DKIM DNS records** to maximize inbox deliverability.\n\n## Email Forwarders\n\nUnder **Emails > Email Accounts**, you can create email forwarders to route incoming messages from addresses like `support@yourdomain.com` to your team's inbox."
+  },
+  {
+    "title": "Configuring Member Search Filters, Categories, and Lead Auto-Matching",
+    "url": "https://support.brilliantdirectories.com/support/solutions/articles/12000046320-search-filters-and-lead-matching",
+    "category": "Section: My Members",
+    "folder": "Member Categories & Leads",
+    "content": "## Member Search Filters\n\nBrilliant Directories includes built-in search widgets under **Settings > Design Settings > Homepage Search** and **My Members > Member Categories**. You can filter listings by **Top-Level Category**, **Sub-Category**, **Keyword**, and **Location / Zip-Code Radius** without custom code.\n\nNote: Custom multi-attribute insurance filters or interactive map pins may require additional configuration or custom widget development.\n\n## Lead Auto-Matching\n\nUnder **Leads > Manage Leads > Lead Settings**, enable **Auto-Match Leads** to automatically notify matching active members by category and location radius when a visitor submits a Get Matched form."
+  }
+]

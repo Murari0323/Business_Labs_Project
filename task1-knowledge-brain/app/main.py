@@ -2,6 +2,7 @@ import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 import json
+from pathlib import Path
 import uuid
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import BackgroundTasks, FastAPI, HTTPException
@@ -37,11 +38,52 @@ async def _daily_sync_job() -> None:
     await run_ingestion_job(db=db, max_pages=None, process_images=True, force_reprocess=False)
 
 
+def _seed_if_empty() -> None:
+    """Auto-seed core Brilliant Directories articles on cold start (e.g., ephemeral cloud disk)."""
+    counts = db.get_counts()
+    if counts["active_articles"] > 0:
+        return
+    seed_path = Path(__file__).resolve().parents[1] / "data" / "seed_articles.json"
+    if not seed_path.exists():
+        return
+    items = json.loads(seed_path.read_text(encoding="utf-8"))
+    now = utc_now_iso()
+    for item in items:
+        art_id = hashlib.sha256(item["url"].encode("utf-8")).hexdigest()[:24]
+        content_hash = hashlib.sha256(f"{item['title']}\n{item['content']}".encode("utf-8")).hexdigest()
+        with db.connect() as conn:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO articles (id, url, title, category, folder, last_modified, content_hash, body_markdown, raw_text, status, crawl_status, attempts, last_error, version, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 'done', 1, '', 1, ?)
+                """,
+                (
+                    art_id,
+                    item["url"],
+                    item["title"],
+                    item.get("category", ""),
+                    item.get("folder", ""),
+                    now,
+                    content_hash,
+                    item["content"],
+                    item["content"],
+                    now,
+                ),
+            )
+        chunks = chunk_article(art_id, item["title"], item["url"], item["content"])
+        if chunks:
+            vecs = encode_texts([c["content"] for c in chunks])
+            for c, v in zip(chunks, vecs):
+                c["embedding_blob"] = serialize_vector(v)
+        db.upsert_article_chunks(art_id, item["title"], chunks)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Pre-warm local embedding model so the first user query has zero cold-start lag
+    # Pre-warm local embedding model and ensure baseline articles exist on ephemeral cloud storage
     try:
         encode_texts(["warmup"])
+        _seed_if_empty()
     except Exception:
         pass
     scheduler.add_job(_daily_sync_job, "interval", hours=24, id="daily_sitemap_sync", replace_existing=True)

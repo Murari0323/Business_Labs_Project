@@ -267,7 +267,7 @@ async def run_meeting_to_scope_pipeline(
     5. ProposalReviewAgent
     """
     t0 = time.perf_counter()
-    provider = _resolve_provider()
+    provider = None if model_override == "__fallback__" else _resolve_provider()
     model_used = "offline-pipeline-fallback"
     kb = kb_client or KnowledgeBrainClient()
     total_in_tok = 0

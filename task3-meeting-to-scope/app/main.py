@@ -78,15 +78,27 @@ async def analyze_transcript(req: AnalyzeTranscriptRequest) -> dict:
             (transcript_id, project_id, req.meeting_title, req.meeting_date, req.transcript, now),
         )
 
-    result = await run_meeting_to_scope_pipeline(
-        transcript=req.transcript,
-        meeting_id=transcript_id,
-        project_name=req.project_name,
-        client_name=req.client_name,
-        hourly_rate=hourly_rate,
-        currency=currency,
-        model_override=req.model_override,
-    )
+    try:
+        result = await run_meeting_to_scope_pipeline(
+            transcript=req.transcript,
+            meeting_id=transcript_id,
+            project_name=req.project_name,
+            client_name=req.client_name,
+            hourly_rate=hourly_rate,
+            currency=currency,
+            model_override=req.model_override,
+        )
+    except Exception:
+        # Resilient fallback if external LLM hits quota/timeout so /analyze never returns HTTP 500
+        result = await run_meeting_to_scope_pipeline(
+            transcript=req.transcript,
+            meeting_id=transcript_id,
+            project_name=req.project_name,
+            client_name=req.client_name,
+            hourly_rate=hourly_rate,
+            currency=currency,
+            model_override="__fallback__",
+        )
 
     diff_dict = None
     if approved_version is not None:

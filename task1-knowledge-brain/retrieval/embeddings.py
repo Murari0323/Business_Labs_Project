@@ -1,4 +1,5 @@
 import hashlib
+import os
 import re
 from typing import Optional
 import numpy as np
@@ -11,8 +12,14 @@ _EMBEDDER_FAILED = False
 FALLBACK_DIM = 384
 
 
+def _use_lightweight() -> bool:
+    return os.getenv("USE_LIGHTWEIGHT_EMBEDDINGS", "false").lower() in {"1", "true", "yes"}
+
+
 def _get_embedder():
     global _EMBEDDER, _EMBEDDER_FAILED
+    if _use_lightweight():
+        return None
     if _EMBEDDER is not None:
         return _EMBEDDER
     if _EMBEDDER_FAILED:
@@ -28,12 +35,21 @@ def _get_embedder():
 
 
 def _hash_fallback_embed(text: str, dim: int = FALLBACK_DIM) -> np.ndarray:
-    """Deterministic local n-gram hash projection fallback when ONNX model download is unavailable."""
+    """Memory-safe (<5MB RAM) word + bigram + char-trigram projection embedder."""
     vec = np.zeros(dim, dtype=np.float32)
     tokens = re.findall(r"[a-z0-9]+", text.lower())
-    for tok in tokens:
+    for i, tok in enumerate(tokens):
         idx = int(hashlib.md5(tok.encode("utf-8")).hexdigest(), 16) % dim
-        vec[idx] += 1.0
+        vec[idx] += 1.5
+        if i + 1 < len(tokens):
+            bg = f"{tok}_{tokens[i + 1]}"
+            b_idx = int(hashlib.md5(bg.encode("utf-8")).hexdigest(), 16) % dim
+            vec[b_idx] += 1.0
+        if len(tok) >= 4:
+            for j in range(len(tok) - 2):
+                tri = tok[j : j + 3]
+                t_idx = int(hashlib.md5(tri.encode("utf-8")).hexdigest(), 16) % dim
+                vec[t_idx] += 0.25
     norm = float(np.linalg.norm(vec))
     if norm > 0:
         vec /= norm

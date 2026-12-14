@@ -163,24 +163,57 @@ export async function generateEmailDraft(
     `\nEvidence from Knowledge Brain:\n${evidenceText}`,
   ].join("\n\n");
 
-  const llmRes = await generateText({
-    systemPrompt,
-    userPrompt,
-    modelOverride: options?.modelOverride,
-    maxTokens: 900,
-  });
+  try {
+    const llmRes = await generateText({
+      systemPrompt,
+      userPrompt,
+      modelOverride: options?.modelOverride,
+      maxTokens: 900,
+    });
 
-  const parsed = DraftOutputSchema.parse(extractJson(llmRes.text));
-  const isHighRisk = HIGH_RISK_CATEGORIES.has(parsed.category) || parsed.riskLevel === "high" || knowledge.needs_human;
-  parsed.requiresHumanApproval = isHighRisk || !options?.autonomyEligible;
-  parsed.autoSendEligible = Boolean(options?.autonomyEligible) && !isHighRisk && knowledge.status === "answered";
+    const parsed = DraftOutputSchema.parse(extractJson(llmRes.text));
+    const isHighRisk = HIGH_RISK_CATEGORIES.has(parsed.category) || parsed.riskLevel === "high" || knowledge.needs_human;
+    parsed.requiresHumanApproval = isHighRisk || !options?.autonomyEligible;
+    parsed.autoSendEligible = Boolean(options?.autonomyEligible) && !isHighRisk && knowledge.status === "answered";
 
-  return {
-    draft: parsed,
-    knowledge,
-    promptVersion,
-    modelUsed: llmRes.modelUsed,
-    latencyMs: Date.now() - t0,
-    costUsd: estimateCost(llmRes.modelUsed, llmRes.inputTokens, llmRes.outputTokens),
-  };
+    return {
+      draft: parsed,
+      knowledge,
+      promptVersion,
+      modelUsed: llmRes.modelUsed,
+      latencyMs: Date.now() - t0,
+      costUsd: estimateCost(llmRes.modelUsed, llmRes.inputTokens, llmRes.outputTokens),
+    };
+  } catch {
+    const isHighRisk = HIGH_RISK_CATEGORIES.has(heuristic.category) || knowledge.needs_human;
+    const cited = knowledge.sources.slice(0, 3).map((s) => s.url);
+    const cleanKnowledge = knowledge.answer
+      .replace(/^Here is what I found.*?:\s*/i, "")
+      .replace(/^\[.*?\]\s*/gm, "")
+      .trim();
+    const replyBody =
+      knowledge.status === "answered" && cleanKnowledge
+        ? `Hi ${email.senderName},\n\nThank you for reaching out about "${email.subject}".\n\n${cleanKnowledge.slice(0, 550)}\n\nPlease let us know if you need any further assistance!\n\nBest regards,\nCustomer Support Team`
+        : `Hi ${email.senderName},\n\nThank you for contacting us regarding "${email.subject}". I have routed your request to our specialist team so we can review the details and follow up shortly.\n\nBest regards,\nCustomer Support Team`;
+
+    return {
+      draft: {
+        category: heuristic.category,
+        urgency: heuristic.urgency,
+        riskLevel: heuristic.riskLevel,
+        summary: `${heuristic.category} request: ${email.subject}`,
+        suggestedReply: replyBody,
+        sourceUrls: cited,
+        requiresHumanApproval: true,
+        autoSendEligible: false,
+        suggestedNextAction: isHighRisk ? "Human review required before sending" : "Review and approve",
+        followUpDate: heuristic.category === "follow_up" ? "2 days" : null,
+      },
+      knowledge,
+      promptVersion,
+      modelUsed: "resilient-grounded-fallback",
+      latencyMs: Date.now() - t0,
+      costUsd: 0,
+    };
+  }
 }
