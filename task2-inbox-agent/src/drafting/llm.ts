@@ -38,30 +38,46 @@ export async function generateTextWithProvider(params: {
 
   if (provider === "gemini") {
     const key = process.env.GEMINI_API_KEY!;
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: params.systemPrompt }] },
-          contents: [{ role: "user", parts: [{ text: params.userPrompt }] }],
-          generationConfig: { temperature: 0, maxOutputTokens: maxTokens },
-        }),
-        signal: AbortSignal.timeout(25000),
+    const candidates = [model, model, "gemini-2.0-flash"];
+    let lastErr = "Gemini request failed";
+    for (let i = 0; i < candidates.length; i++) {
+      const targetModel = candidates[i];
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:generateContent?key=${key}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: params.systemPrompt }] },
+            contents: [{ role: "user", parts: [{ text: params.userPrompt }] }],
+            generationConfig: {
+              temperature: 0,
+              maxOutputTokens: Math.max(maxTokens, 2048),
+              responseMimeType: "application/json",
+              thinkingConfig: { thinkingBudget: 0 },
+            },
+          }),
+          signal: AbortSignal.timeout(25000),
+        }
+      );
+      if ([429, 500, 502, 503, 504].includes(resp.status) && i < candidates.length - 1) {
+        lastErr = `Gemini HTTP ${resp.status}`;
+        await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+        continue;
       }
-    );
-    if (!resp.ok) throw new Error(`Gemini HTTP ${resp.status}`);
-    const data = (await resp.json()) as {
-      candidates: Array<{ content: { parts: Array<{ text: string }> } }>;
-      usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
-    };
-    return {
-      text: data.candidates[0].content.parts[0].text,
-      modelUsed: model,
-      inputTokens: data.usageMetadata?.promptTokenCount ?? 0,
-      outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
-    };
+      if (!resp.ok) throw new Error(`Gemini HTTP ${resp.status}`);
+      const data = (await resp.json()) as {
+        candidates: Array<{ content: { parts: Array<{ text: string }> } }>;
+        usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+      };
+      return {
+        text: data.candidates[0].content.parts[0].text,
+        modelUsed: targetModel,
+        inputTokens: data.usageMetadata?.promptTokenCount ?? 0,
+        outputTokens: data.usageMetadata?.candidatesTokenCount ?? 0,
+      };
+    }
+    throw new Error(lastErr);
   }
 
   if (provider === "groq") {

@@ -1,3 +1,4 @@
+import asyncio
 import base64
 from typing import Optional
 import httpx
@@ -35,19 +36,36 @@ async def generate_text(
     timeout = settings.request_timeout_seconds
 
     if provider == "gemini":
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={settings.gemini_api_key}"
         payload = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-            "generationConfig": {"temperature": 0.0, "maxOutputTokens": max_tokens},
+            "generationConfig": {
+                "temperature": 0.0,
+                "maxOutputTokens": max(max_tokens, 2048),
+                "responseMimeType": "application/json",
+                "thinkingConfig": {"thinkingBudget": 0},
+            },
         }
+        models_to_try = [model, model, "gemini-2.0-flash"]
+        last_exc: Optional[Exception] = None
         async with httpx.AsyncClient(timeout=timeout) as client:
-            resp = await client.post(url, json=payload)
-            resp.raise_for_status()
-            data = resp.json()
-        text = data["candidates"][0]["content"]["parts"][0]["text"]
-        usage = data.get("usageMetadata", {})
-        return text, model, int(usage.get("promptTokenCount", 0)), int(usage.get("candidatesTokenCount", 0))
+            for attempt, target_model in enumerate(models_to_try):
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{target_model}:generateContent?key={settings.gemini_api_key}"
+                try:
+                    resp = await client.post(url, json=payload)
+                    if resp.status_code in {429, 500, 502, 503, 504} and attempt < len(models_to_try) - 1:
+                        await asyncio.sleep(1.5 * (attempt + 1))
+                        continue
+                    resp.raise_for_status()
+                    data = resp.json()
+                    text = data["candidates"][0]["content"]["parts"][0]["text"]
+                    usage = data.get("usageMetadata", {})
+                    return text, target_model, int(usage.get("promptTokenCount", 0)), int(usage.get("candidatesTokenCount", 0))
+                except Exception as exc:
+                    last_exc = exc
+                    if attempt < len(models_to_try) - 1:
+                        await asyncio.sleep(1.5 * (attempt + 1))
+        raise last_exc or RuntimeError("Gemini request failed after retries")
 
     if provider == "groq":
         async with httpx.AsyncClient(timeout=timeout) as client:

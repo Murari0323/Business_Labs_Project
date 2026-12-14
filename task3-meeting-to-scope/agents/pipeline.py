@@ -1,3 +1,4 @@
+import asyncio
 import json
 import re
 import time
@@ -76,7 +77,14 @@ def chunk_long_transcript(transcript: str, max_chars: int = 5500, overlap_lines:
 
 def _extract_json(text: str) -> dict | list:
     cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip(), flags=re.DOTALL).strip()
-    return json.loads(cleaned)
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        # Extract first JSON object or array if surrounded by commentary
+        match = re.search(r"(\{.*\}|\[.*\])", cleaned, flags=re.DOTALL)
+        if match:
+            return json.loads(match.group(1))
+        raise
 
 
 async def _call_llm_json(
@@ -84,23 +92,40 @@ async def _call_llm_json(
     model_override: Optional[str],
     system: str,
     user: str,
-    max_tokens: int = 1800,
+    max_tokens: int = 4096,
 ) -> tuple[dict | list, str, int, int]:
     if provider == "gemini":
         model = model_override or settings.gemini_smart_model
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={settings.gemini_api_key}"
         payload = {
             "system_instruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": user}]}],
-            "generationConfig": {"temperature": 0.0, "maxOutputTokens": max_tokens},
+            "generationConfig": {
+                "temperature": 0.0,
+                "maxOutputTokens": max(max_tokens, 4096),
+                "responseMimeType": "application/json",
+                "thinkingConfig": {"thinkingBudget": 0},
+            },
         }
+        models_to_try = [model, model, "gemini-2.0-flash"]
+        last_exc: Optional[Exception] = None
         async with httpx.AsyncClient(timeout=settings.request_timeout_seconds) as client:
-            resp = await client.post(url, json=payload)
-            resp.raise_for_status()
-            data = resp.json()
-        raw = data["candidates"][0]["content"]["parts"][0]["text"]
-        usage = data.get("usageMetadata", {})
-        return _extract_json(raw), model, int(usage.get("promptTokenCount", 0)), int(usage.get("candidatesTokenCount", 0))
+            for attempt, target_model in enumerate(models_to_try):
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{target_model}:generateContent?key={settings.gemini_api_key}"
+                try:
+                    resp = await client.post(url, json=payload)
+                    if resp.status_code in {429, 500, 502, 503, 504} and attempt < len(models_to_try) - 1:
+                        await asyncio.sleep(1.5 * (attempt + 1))
+                        continue
+                    resp.raise_for_status()
+                    data = resp.json()
+                    raw = data["candidates"][0]["content"]["parts"][0]["text"]
+                    usage = data.get("usageMetadata", {})
+                    return _extract_json(raw), target_model, int(usage.get("promptTokenCount", 0)), int(usage.get("candidatesTokenCount", 0))
+                except Exception as exc:
+                    last_exc = exc
+                    if attempt < len(models_to_try) - 1:
+                        await asyncio.sleep(1.5 * (attempt + 1))
+        raise last_exc or RuntimeError("Gemini request failed after retries")
 
     if provider == "groq":
         model = model_override or settings.groq_smart_model
