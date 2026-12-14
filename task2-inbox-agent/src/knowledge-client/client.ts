@@ -7,7 +7,8 @@ export class KnowledgeBrainClient {
   private readonly timeoutMs: number;
 
   constructor(baseUrl: string = DEFAULT_BASE_URL, timeoutMs: number = 15000) {
-    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    const trimmed = baseUrl.trim().replace(/\/+$/, "");
+    this.baseUrl = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
     this.timeoutMs = timeoutMs;
   }
 

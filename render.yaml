@@ -1,0 +1,87 @@
+services:
+  # Task 1: Knowledge Brain API (Python / FastAPI)
+  - type: web
+    name: consultops-knowledge-brain
+    runtime: python
+    plan: free
+    rootDir: task1-knowledge-brain
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: LLM_PROVIDER
+        value: auto
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash-lite
+      - key: ANTHROPIC_API_KEY
+        sync: false
+
+  # Task 3: Meeting to Scope API (Python / FastAPI)
+  - type: web
+    name: consultops-meeting-to-scope
+    runtime: python
+    plan: free
+    rootDir: task3-meeting-to-scope
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: LLM_PROVIDER
+        value: auto
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: KNOWLEDGE_BRAIN_URL
+        fromService:
+          type: web
+          name: consultops-knowledge-brain
+          property: host
+
+  # Task 2: Inbox Agent & Unified ConsultOps Web UI (TypeScript / Next.js)
+  - type: web
+    name: consultops-web
+    runtime: node
+    plan: free
+    rootDir: task2-inbox-agent
+    buildCommand: npm install && npm run build
+    startCommand: npx next start -H 0.0.0.0 -p $PORT
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: LLM_PROVIDER
+        value: auto
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash-lite
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: KNOWLEDGE_BRAIN_URL
+        fromService:
+          type: web
+          name: consultops-knowledge-brain
+          property: host
+      - key: NEXT_PUBLIC_TASK1_URL
+        fromService:
+          type: web
+          name: consultops-knowledge-brain
+          property: host
+      - key: TASK3_URL
+        fromService:
+          type: web
+          name: consultops-meeting-to-scope
+          property: host
+      - key: NEXT_PUBLIC_TASK3_URL
+        fromService:
+          type: web
+          name: consultops-meeting-to-scope
+          property: host

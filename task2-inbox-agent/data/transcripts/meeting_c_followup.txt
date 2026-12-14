@@ -1,0 +1,11 @@
+Meeting C — Follow-up & Change Requests (Continues Meeting A)
+Date: 2026-12-10
+Participants: Client (Sarah, Operations Lead at LocalHealthDir), Consultant (Alex)
+
+Consultant: Hi Sarah, following up on Meeting A for LocalHealthDir. We sent the initial scope. Any updates?
+Sarah: Yes, our leadership reviewed it and we have three changes. First, we want to add a new requirement: an interactive map view showing clinic pins next to the search results.
+Consultant: That wasn't in Meeting A — we'll flag the interactive map view as a new/out-of-scope addition for extra quotation. What else?
+Sarah: Second, for the mobile search experience, instead of just fixing the overlap, we want a sticky bottom filter drawer on mobile screens.
+Consultant: Got it, that modifies the mobile UX requirement. Anything removed?
+Sarah: Yes, we decided to remove the clinic self-service hours editing requirement for now — our ops team will manage hours internally. Also, we need the delivery date moved up from January 15 to January 5.
+Consultant: Understood. Moving the deadline up by 10 days and adding the map view will impact our estimate and timeline. I'll update the scope and send the change report for approval.

@@ -4,7 +4,8 @@ from app.config import settings
 
 class KnowledgeBrainClient:
     def __init__(self, base_url: str | None = None, timeout: float = 15.0) -> None:
-        self.base_url = (base_url or settings.knowledge_brain_url).rstrip("/")
+        raw = (base_url or settings.knowledge_brain_url).strip().rstrip("/")
+        self.base_url = raw if raw.startswith(("http://", "https://")) else f"https://{raw}"
         self.timeout = timeout
 
     async def query_feature(self, description: str) -> dict:

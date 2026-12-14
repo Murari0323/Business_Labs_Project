@@ -1,0 +1,12 @@
+Meeting A — Website & Directory Search Improvements
+Date: 2026-12-08
+Participants: Client (Sarah, Operations Lead at LocalHealthDir), Consultant (Alex)
+
+Consultant: Thanks for joining, Sarah. Walk us through what you want to improve on your directory website.
+Sarah: Sure! First, our website search isn't great. Customers complain they can't find clinics fast enough. We want customers to filter search results by specialty, city, and insurance accepted.
+Consultant: Got it. How many clinic listings do you currently have?
+Sarah: Around 1,400 listings. Also, our mobile experience is clunky — on iPhone, the search bar overlaps the header logo, and the profile cards are hard to tap.
+Consultant: Understood. Anything else for this phase?
+Sarah: Yes, we need a way for clinics to upload a high-res logo and edit their own hours without emailing our support team. Maybe add AI natural-language search too if it's easy, though we're not sure about the budget for AI yet.
+Consultant: Okay, let's keep AI search as an optional / unclear item until we check what the platform already supports via configuration vs custom code. Our target launch for phase 1 is January 15.
+Sarah: Sounds good. We must have the specialty and insurance filters and the mobile layout fix before January 15.

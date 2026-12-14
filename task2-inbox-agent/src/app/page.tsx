@@ -8,8 +8,14 @@ import InboxView from "@/components/InboxView";
 import ScopeView from "@/components/ScopeView";
 import EvalsView from "@/components/EvalsView";
 
-const TASK1_URL = process.env.NEXT_PUBLIC_TASK1_URL ?? "http://localhost:8001";
-const TASK3_URL = process.env.NEXT_PUBLIC_TASK3_URL ?? "http://localhost:8003";
+function normalizeUrl(raw: string): string {
+  const trimmed = raw.trim().replace(/\/+$/, "");
+  if (!trimmed) return "";
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+const TASK1_URL = normalizeUrl(process.env.NEXT_PUBLIC_TASK1_URL ?? "http://localhost:8001");
+const TASK3_URL = normalizeUrl(process.env.NEXT_PUBLIC_TASK3_URL ?? "http://localhost:8003");
 
 type ViewId = "knowledge" | "inbox" | "scope" | "evals";
 
