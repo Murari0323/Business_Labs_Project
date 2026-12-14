@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agents.pipeline import run_meeting_to_scope_pipeline
+from agents.pipeline import _resolve_provider, run_meeting_to_scope_pipeline
 from app.config import settings
 from scope_diff.diff_engine import compare_against_baseline
 
@@ -19,7 +19,15 @@ async def main() -> None:
         for name in ["meeting_a.txt", "meeting_b.txt", "meeting_c_followup.txt"]
     }
 
-    models = [settings.claude_fast_model, settings.claude_smart_model]
+    provider = _resolve_provider()
+    if provider == "gemini":
+        models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    elif provider == "groq":
+        models = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+    elif provider == "ollama":
+        models = [settings.ollama_model]
+    else:
+        models = [settings.claude_fast_model, settings.claude_smart_model]
     rows = []
 
     for model in models:

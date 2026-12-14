@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { CustomerEmail } from "../types";
 import { generateEmailDraft } from "../drafting/drafter";
+import { resolveProvider } from "../drafting/llm";
 import { KnowledgeBrainClient } from "../knowledge-client/client";
 
 async function main() {
@@ -10,10 +11,18 @@ async function main() {
   // Evaluate 20+ cases (all 15 holdout + 7 dev cases = 22 cases)
   const evalSet = emails.filter((e) => e.split === "holdout").concat(emails.slice(0, 7));
 
-  const models = [
-    process.env.CLAUDE_FAST_MODEL ?? "claude-haiku-4-5-20251001",
-    process.env.CLAUDE_SMART_MODEL ?? "claude-sonnet-4-5-20250929",
-  ];
+  const { provider } = resolveProvider();
+  const models =
+    provider === "gemini"
+      ? ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+      : provider === "groq"
+      ? ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+      : provider === "ollama"
+      ? [process.env.OLLAMA_MODEL ?? "llama3.2"]
+      : [
+          process.env.CLAUDE_FAST_MODEL ?? "claude-haiku-4-5-20251001",
+          process.env.CLAUDE_SMART_MODEL ?? "claude-sonnet-4-5-20250929",
+        ];
   const kbClient = new KnowledgeBrainClient();
 
   const rows: string[] = [

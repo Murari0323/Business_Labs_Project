@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.config import settings
 from app.db import KnowledgeDB
+from app.llm import resolve_provider
 from app.models import QueryRequest
 from app.rag import answer_question
 
@@ -17,7 +18,15 @@ async def main() -> None:
     cases = json.loads(cases_path.read_text(encoding="utf-8"))
     db = KnowledgeDB()
 
-    models = [settings.claude_fast_model, settings.claude_smart_model]
+    provider, _ = resolve_provider()
+    if provider == "gemini":
+        models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    elif provider == "groq":
+        models = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+    elif provider == "ollama":
+        models = [settings.ollama_model, settings.ollama_model]
+    else:
+        models = [settings.claude_fast_model, settings.claude_smart_model]
     modes = ["hybrid", "semantic", "keyword"]
     out_csv = Path(__file__).parent / "eval_results.csv"
 

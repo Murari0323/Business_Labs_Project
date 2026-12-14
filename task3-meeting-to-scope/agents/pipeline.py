@@ -106,7 +106,7 @@ async def _call_llm_json(
                 "thinkingConfig": {"thinkingBudget": 0},
             },
         }
-        models_to_try = [model, model, "gemini-2.0-flash"]
+        models_to_try = [model, "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"]
         last_exc: Optional[Exception] = None
         async with httpx.AsyncClient(timeout=settings.request_timeout_seconds) as client:
             for attempt, target_model in enumerate(models_to_try):

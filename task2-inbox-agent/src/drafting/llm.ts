@@ -38,7 +38,7 @@ export async function generateTextWithProvider(params: {
 
   if (provider === "gemini") {
     const key = process.env.GEMINI_API_KEY!;
-    const candidates = [model, model, "gemini-2.0-flash"];
+    const candidates = [model, "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"];
     let lastErr = "Gemini request failed";
     for (let i = 0; i < candidates.length; i++) {
       const targetModel = candidates[i];
