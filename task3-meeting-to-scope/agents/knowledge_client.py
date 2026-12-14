@@ -5,7 +5,12 @@ from app.config import settings
 class KnowledgeBrainClient:
     def __init__(self, base_url: str | None = None, timeout: float = 15.0) -> None:
         raw = (base_url or settings.knowledge_brain_url).strip().rstrip("/")
-        self.base_url = raw if raw.startswith(("http://", "https://")) else f"https://{raw}"
+        if raw.startswith(("http://", "https://")):
+            self.base_url = raw
+        elif "." not in raw and not raw.startswith("localhost"):
+            self.base_url = f"https://{raw}.onrender.com"
+        else:
+            self.base_url = f"https://{raw}"
         self.timeout = timeout
 
     async def query_feature(self, description: str) -> dict:

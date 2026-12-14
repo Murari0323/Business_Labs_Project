@@ -8,7 +8,13 @@ export class KnowledgeBrainClient {
 
   constructor(baseUrl: string = DEFAULT_BASE_URL, timeoutMs: number = 15000) {
     const trimmed = baseUrl.trim().replace(/\/+$/, "");
-    this.baseUrl = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    if (/^https?:\/\//i.test(trimmed)) {
+      this.baseUrl = trimmed;
+    } else if (!trimmed.includes(".") && !trimmed.startsWith("localhost")) {
+      this.baseUrl = `https://${trimmed}.onrender.com`;
+    } else {
+      this.baseUrl = `https://${trimmed}`;
+    }
     this.timeoutMs = timeoutMs;
   }
 

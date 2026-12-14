@@ -11,7 +11,11 @@ import EvalsView from "@/components/EvalsView";
 function normalizeUrl(raw: string): string {
   const trimmed = raw.trim().replace(/\/+$/, "");
   if (!trimmed) return "";
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (!trimmed.includes(".") && !trimmed.startsWith("localhost")) {
+    return `https://${trimmed}.onrender.com`;
+  }
+  return `https://${trimmed}`;
 }
 
 const TASK1_URL = normalizeUrl(process.env.NEXT_PUBLIC_TASK1_URL ?? "http://localhost:8001");

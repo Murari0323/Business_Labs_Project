@@ -41,10 +41,7 @@ services:
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: KNOWLEDGE_BRAIN_URL
-        fromService:
-          type: web
-          name: consultops-knowledge-brain
-          property: host
+        value: https://consultops-knowledge-brain.onrender.com
 
   # Task 2: Inbox Agent & Unified ConsultOps Web UI (TypeScript / Next.js)
   - type: web
@@ -66,22 +63,10 @@ services:
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: KNOWLEDGE_BRAIN_URL
-        fromService:
-          type: web
-          name: consultops-knowledge-brain
-          property: host
+        value: https://consultops-knowledge-brain.onrender.com
       - key: NEXT_PUBLIC_TASK1_URL
-        fromService:
-          type: web
-          name: consultops-knowledge-brain
-          property: host
+        value: https://consultops-knowledge-brain.onrender.com
       - key: TASK3_URL
-        fromService:
-          type: web
-          name: consultops-meeting-to-scope
-          property: host
+        value: https://consultops-meeting-to-scope.onrender.com
       - key: NEXT_PUBLIC_TASK3_URL
-        fromService:
-          type: web
-          name: consultops-meeting-to-scope
-          property: host
+        value: https://consultops-meeting-to-scope.onrender.com
